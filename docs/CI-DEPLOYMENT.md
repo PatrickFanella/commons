@@ -17,7 +17,7 @@ bytes, checks public health and compares the selected favicon after activation.
 The existing single replica, `commons-app`, stays on NUC with `commons_data`, the
 backups bind mount, network, ingress, runtime limits and unprivileged user.
 Registration is operator-owned under
-`/srv/deploy/commons/profile.json`, with its qualified Compose baseline in
+`/srv/apps/commons/deploy/profile.json`, with its qualified Compose baseline in
 `compose.json` beside it. Runtime guards refuse configuration
 drift. Keep environment references bound to `/srv/apps/projects/commons/.env`;
 never copy its Brevo credential into the baseline, source, CI or image.

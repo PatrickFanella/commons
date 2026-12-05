@@ -12,7 +12,8 @@ import uuid
 
 APP = "commons-app"
 ROOT = Path("/srv/apps/projects/commons")
-STATE = Path("/srv/deploy/commons/state")
+DEPLOY = Path("/srv/apps/commons/deploy")
+STATE = DEPLOY / "state"
 REPOSITORY = "https://git.subcult.tv/subculture-collective/commons"
 RESTIC = "sftp:patrick@10.0.0.50:/mnt/data2/backups/nuc/restic"
 SFTP = "-i /home/patrick/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/.ssh/known_hosts -o ServerAliveInterval=10 -o ServerAliveCountMax=2"
@@ -98,9 +99,10 @@ def qualify(image, revision):
     assert source.stat().st_mode & 0o777 == 0o600
     original = fingerprint(source)
     save("encrypted-offhost-backup")
-    paths = [source, ROOT / ".env", ROOT / "current/compose.yaml", ROOT / "current/deploy", ROOT / "operations"]
-    paths += [path for path in [Path("/srv/deploy/commons/profile.json"),
-                               Path("/srv/deploy/commons/compose.json"), Path(__file__)] if path.exists()]
+    paths = [source, ROOT / ".env", ROOT / "current/compose.yaml", ROOT / "current/deploy", ROOT / "operations",
+             DEPLOY / "profile.json", DEPLOY / "compose.json", Path(__file__)]
+    # Restic only warns about a missing path, so a moved recovery source must refuse here.
+    assert all(path.exists() for path in paths), "A recovery source is missing; update the hook's paths"
     events = restic(["backup", "--json", "--tag", "commons", "--tag", "ci-deploy", *map(str, paths)])
     summary = next(json.loads(line) for line in events.splitlines() if json.loads(line).get("message_type") == "summary")
     snapshot = summary["snapshot_id"]
